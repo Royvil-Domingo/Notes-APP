@@ -12,7 +12,7 @@ views = Blueprint('views', __name__)
 @login_required
 def home():
     if request.method == 'POST':
-        note = request.form.get('note')
+        note = request.form.get('note', '').strip()
 
         if not note:
             flash('Note cannot be empty!', category='error')
@@ -28,12 +28,11 @@ def home():
 
 # DELETE N/OTE
 @views.route('/delete-note', methods=['POST'])
+@login_required
 def delete_note():
     note = json.loads(request.data)
-    noteId = note['noteId']
-    note = Note.query.get(noteId)
-    if note:
-        if note.user_id == current_user.id:
-            db.session.delete(note)
-            db.session.commit()
-            return jsonify({})
+    note = Note.query.get(note['noteId'])
+    if note and note.user_id == current_user.id:
+        db.session.delete(note)
+        db.session.commit()
+    return jsonify({})
